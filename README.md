@@ -8,6 +8,7 @@ The lessons are written for engineers who are fluent in C and systems but new to
 
 | Script | Lesson | What it does | Needs a server? |
 |---|---|---|---|
+| `lessons/00_question_to_answer.py` | 0 — Start here: from question to answer | One question followed end to end: its tokens, prefill time, the first token's probabilities, the next choices, the full answer and why it stopped, decode speed, and time to first token as a streaming client sees it; then a question outside the model's specialty, for what a model knows versus what it says | **yes** |
 | `lessons/01_inspect_gguf.py` | 1 — What a model is on disk | Metadata, the tensor directory (shapes as rows × columns), the parameter count, and one Q8_0 block decoded by hand | no |
 | `lessons/02_tokens_and_embeddings.py` | 2 — Tokens and embeddings | Bytes and UTF-8, the vocabulary, BPE tokenizations, embedding rows, cosine similarity, nearest neighbours | optional, to cross-check tokenizations |
 | `lessons/03_ffn_by_hand.py` | 3 — A layer is matrix multiplication | One token through block 0's feed-forward network: RMS, matvec vs a plain loop, SiLU, residual and cosine, FLOPs, matvec vs matmul timing | no |
@@ -126,10 +127,11 @@ uv run python lessons/07_hardware/bench_cpu.py
 uv run python lessons/07_hardware/bench_cpu.py --read-only --threads 1,2,4,all
 ```
 
-Lessons 4 and 5 talk to a running llama.cpp `llama-server`. Lessons 2 and 6 can use one as well, for cross-checks. Start a temporary one, bound to localhost:
+Lessons 0, 4 and 5 talk to a running llama.cpp `llama-server`. Lessons 2 and 6 can use one as well, for cross-checks. Start a temporary one, bound to localhost:
 
 ```bash
 LLAMA_SERVER=/path/to/llama.cpp/build/bin/llama-server scripts/start_server.sh "$MODEL"
+uv run python lessons/00_question_to_answer.py --server http://127.0.0.1:8099
 uv run python lessons/04_next_token.py --server http://127.0.0.1:8099
 uv run python lessons/05_sampling.py --server http://127.0.0.1:8099
 uv run python lessons/02_tokens_and_embeddings.py "$MODEL" --server http://127.0.0.1:8099
@@ -154,7 +156,7 @@ Measured on the course's DGX Spark:
 | Script | Wall time | Peak memory |
 |---|---|---|
 | 01, 02, 03 | about 1 s each | up to 1.4 GB |
-| 04, 05 | seconds, mostly the server generating | small (the server holds the model) |
+| 00, 04, 05 | seconds, mostly the server generating | small (the server holds the model) |
 | 06 | about 15 s — three forward passes, each dequantizing ~7 GB of weights | **about 9 GB** |
 | 07 (`bench`) | about 2 s | about 2.5 GB of GPU memory at once |
 | 08 | about 50 s — five rounds of 256-token generations | small (the server holds the model and 16 users' KV cache, ~8.6 GB) |
