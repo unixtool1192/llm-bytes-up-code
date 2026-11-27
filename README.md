@@ -197,6 +197,8 @@ Measured on the course's DGX Spark:
 - `workstation-intel-i7-9700k-cpu/07_bench_cpu_read_only.txt`: the thread sweep on the workstation's CPU, four times. Bandwidth peaked at 4 threads, 28.9–29.1 GB/s, and settled at about 27.5 from 8; one thread read 21.2–21.6.
 - **Not run:** llama.cpp on the workstation's GPU (an 8 GB GeForce GTX 1070). Docker on that host had no GPU access, and fixing that is left for later.
 
+`outputs/2026-11-27/dgx-spark/00_question_to_answer.txt` is Module 0's recorded run: the numbers the course's *Start Here* page quotes. It was produced from a fresh clone of this repository on the DGX Spark, with the server started by `scripts/start_server.sh` with its defaults on the GPU, and llama.cpp build 10630 (`d222767c7`), the same build as the other Spark runs. Module 0 has no lab, so `llmbytes check` has no reference for it.
+
 ### Four llama.cpp backends, one model file
 
 Lessons 4–6 on every machine above, with the same model file and llama.cpp build 10630. The Spark's GPU run is the reference.
